@@ -3,160 +3,167 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>[Your name] · Roblox Portfolio</title>
-  <meta name="description" content="Roblox VFX and building portfolio.">
+  <title>[Your name] · Roblox developer</title>
+  <meta name="description" content="Roblox building, VFX, scripting, modeling and animation portfolio.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <!--
   HOW TO EDIT
   - Replace everything in [brackets].
-  - To add a video: upload it to YouTube (unlisted is fine), copy the ID
-    (the part after "v=" or after "youtu.be/"), and replace a placeholder
-    <div class="video placeholder">…</div> with:
-    <iframe class="video" src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="[Effect name]" loading="lazy" allowfullscreen></iframe>
-  - To add an image: put the file in the images folder and use
-    <img class="video" src="images/name.png" alt="[What it shows]">
-  - To add a piece: copy one whole <figure>…</figure> block.
-  - Delete any section you don't need.
+  - Video: upload to YouTube (unlisted is fine), copy the ID (after "v=" or "youtu.be/"),
+    and replace a <div class="media"></div> with:
+    <iframe class="media" src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="[Name]" loading="lazy" allowfullscreen></iframe>
+  - Image: put it in the images folder and use <img class="media" src="images/name.png" alt="[What it shows]">
+  - Add a piece: copy one <figure>…</figure>. Add a row: copy one <h3> plus its <div class="row">.
+  - Delete any section you don't do.
 -->
+
+<canvas id="tunnel" aria-hidden="true"></canvas>
 
 <nav class="nav">
   <a class="brand" href="#top">[Your name]</a>
-  <div class="links">
-    <a href="#about">About</a>
-    <a href="#work">Work</a>
-    <a href="#games">Games</a>
-    <a href="#prices">Prices</a>
-    <a href="#contact">Contact</a>
-  </div>
+  <a href="#building" style="--c:var(--blue)">Building</a>
+  <a href="#vfx" style="--c:var(--orange)">VFX</a>
+  <a href="#scripting" style="--c:var(--green)">Scripting</a>
+  <a href="#modeling" style="--c:var(--red)">Modeling</a>
+  <a href="#animation" style="--c:var(--yellow)">Animation</a>
+  <a href="#contact">Contact</a>
 </nav>
 
 <main>
-  <!-- 1. HEADER -->
   <header id="top" class="hero">
-    <p class="tag">Roblox [VFX Artist / Builder]</p>
-    <h1>[Your name]</h1>
-    <p class="lead">I make [cartoon and realistic VFX] for Roblox games.</p>
-    <div class="video placeholder">Your best clip here (5 to 10 s)</div>
-    <div class="buttons">
-      <a class="btn" href="#work">See my work</a>
-      <a class="btn alt" href="#contact">Hire me</a>
-    </div>
+    <h1>[Your<br>name]</h1>
+    <p class="lead">I build, script, model and animate for Roblox games. [6] years in Studio, [currently open for work].</p>
+    <ul class="skills">
+      <li style="--c:var(--blue)"><a href="#building">Building</a></li>
+      <li style="--c:var(--orange)"><a href="#vfx">VFX</a></li>
+      <li style="--c:var(--green)"><a href="#scripting">Scripting</a></li>
+      <li style="--c:var(--red)"><a href="#modeling">Modeling</a></li>
+      <li style="--c:var(--yellow)"><a href="#animation">Animation</a></li>
+    </ul>
+    <div class="media reel">Showreel</div>
   </header>
 
-  <!-- 2. ABOUT -->
-  <section id="about">
-    <h2>About</h2>
-    <p>I've been making things in Roblox Studio for [X years]. I focus on [effects that feel good to play with and run well on mobile].</p>
-    <ul class="chips">
-      <li>Roblox Studio</li><li>[Blender]</li><li>[Photoshop]</li><li>[Moon Animator]</li>
-    </ul>
-  </section>
-
-  <!-- 3. WORK -->
-  <section id="work">
-    <h2>Work</h2>
-
-    <h3>VFX</h3>
-
-    <h4>Cartoon</h4>
-    <div class="grid">
-      <figure>
-        <div class="video placeholder">Video</div>
-        <figcaption><b>[Fire slash]</b>: anime-style sword ability, [2] days.</figcaption>
-      </figure>
-      <figure>
-        <div class="video placeholder">Video</div>
-        <figcaption><b>[Effect name]</b>: [what it is, what you did].</figcaption>
-      </figure>
+  <section id="building" class="block" style="--c:var(--blue)">
+    <h2>Building</h2>
+    <p class="intro">[Maps, lobbies and builds made in Studio. Tools: Studio, Blender.]</p>
+    <h3>Maps and lobbies</h3>
+    <div class="row">
+      <figure><div class="media"></div><figcaption><b>[Lobby name]</b> [Spawn lobby for a fighting game, 1 week]</figcaption></figure>
+      <figure><div class="media"></div><figcaption><b>[Map name]</b> [What it is and what you did]</figcaption></figure>
     </div>
-
-    <h4>Realism</h4>
-    <div class="grid">
-      <figure>
-        <div class="video placeholder">Video</div>
-        <figcaption><b>[Campfire]</b>: realistic fire and smoke for a survival map.</figcaption>
-      </figure>
-      <figure>
-        <div class="video placeholder">Video</div>
-        <figcaption><b>[Effect name]</b>: [what it is, what you did].</figcaption>
-      </figure>
+    <h3>Realistic</h3>
+    <div class="row">
+      <figure><div class="media"></div><figcaption><b>[Build name]</b> [What it is and what you did]</figcaption></figure>
+      <figure><div class="media"></div><figcaption><b>[Build name]</b> [What it is and what you did]</figcaption></figure>
     </div>
-
-    <h4>Abilities and combat</h4>
-    <div class="grid">
-      <figure>
-        <div class="video placeholder">Video</div>
-        <figcaption><b>[Ability name]</b>: [hit, charge-up or projectile].</figcaption>
-      </figure>
-      <figure>
-        <div class="video placeholder">Video</div>
-        <figcaption><b>[Ability name]</b>: [what it is, what you did].</figcaption>
-      </figure>
-    </div>
-
-    <h4>Ambient and environment</h4>
-    <div class="grid">
-      <figure>
-        <div class="video placeholder">Video</div>
-        <figcaption><b>[Rain / fog / fireflies]</b>: [where it's used].</figcaption>
-      </figure>
-      <figure>
-        <div class="video placeholder">Video</div>
-        <figcaption><b>[Effect name]</b>: [what it is, what you did].</figcaption>
-      </figure>
-    </div>
-
-    <h3>Building</h3>
-    <div class="grid">
-      <figure>
-        <div class="video placeholder">Image or video</div>
-        <figcaption><b>[Build name]</b>: [low poly / realistic / lobby], [time taken].</figcaption>
-      </figure>
-      <figure>
-        <div class="video placeholder">Image or video</div>
-        <figcaption><b>[Build name]</b>: [what it is, what you did].</figcaption>
-      </figure>
+    <h3>Low poly</h3>
+    <div class="row">
+      <figure><div class="media"></div><figcaption><b>[Build name]</b> [What it is and what you did]</figcaption></figure>
+      <figure><div class="media"></div><figcaption><b>[Build name]</b> [What it is and what you did]</figcaption></figure>
     </div>
   </section>
 
-  <!-- 4. GAMES AND CREDITS -->
-  <section id="games">
-    <h2>Games and credits</h2>
-    <ul class="list">
-      <li><b>[Game name]</b>: [VFX for every ability] · [1.2M visits] · <a href="[link]">Play</a></li>
-    </ul>
+  <section id="vfx" class="block" style="--c:var(--orange)">
+    <h2>VFX</h2>
+    <p class="intro">[Effects built from particles, beams and trails, tested on mobile.]</p>
+    <h3>Cartoon</h3>
+    <div class="row">
+      <figure><div class="media"></div><figcaption><b>[Fire slash]</b> [Anime-style sword ability, 2 days]</figcaption></figure>
+      <figure><div class="media"></div><figcaption><b>[Effect name]</b> [What it is and what you did]</figcaption></figure>
+    </div>
+    <h3>Realism</h3>
+    <div class="row">
+      <figure><div class="media"></div><figcaption><b>[Campfire]</b> [Fire and smoke for a survival map]</figcaption></figure>
+      <figure><div class="media"></div><figcaption><b>[Effect name]</b> [What it is and what you did]</figcaption></figure>
+    </div>
+    <h3>Abilities and combat</h3>
+    <div class="row">
+      <figure><div class="media"></div><figcaption><b>[Ability name]</b> [Hit, charge-up or projectile]</figcaption></figure>
+      <figure><div class="media"></div><figcaption><b>[Ability name]</b> [What it is and what you did]</figcaption></figure>
+    </div>
+    <h3>Ambient</h3>
+    <div class="row">
+      <figure><div class="media"></div><figcaption><b>[Rain and fog]</b> [Where it's used]</figcaption></figure>
+      <figure><div class="media"></div><figcaption><b>[Effect name]</b> [What it is and what you did]</figcaption></figure>
+    </div>
   </section>
 
-  <!-- 5. PRICES -->
-  <section id="prices">
-    <h2>Prices</h2>
-    <ul class="list">
-      <li><b>Single effect</b>: [500 to 1,500 Robux]</li>
-      <li><b>Ability pack (5 effects)</b>: [from 5,000 Robux]</li>
-      <li><b>Payment</b>: [Robux or PayPal], [half up front, half on delivery]</li>
-    </ul>
+  <section id="scripting" class="block" style="--c:var(--green)">
+    <h2>Scripting</h2>
+    <p class="intro">[Gameplay systems in Luau. Each clip shows the system working in game.]</p>
+    <h3>Systems</h3>
+    <div class="row">
+      <figure><div class="media"></div><figcaption><b>[Round system]</b> [Intermission, map vote, winners]</figcaption></figure>
+      <figure><div class="media"></div><figcaption><b>[Combat system]</b> [Server-checked hits and combos]</figcaption></figure>
+      <figure><div class="media"></div><figcaption><b>[Data saving]</b> [Saves coins and items between visits]</figcaption></figure>
+    </div>
+    <h3>Code sample</h3>
+<pre class="code"><code>-- [Paste a short, clean piece of your code here]
+local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+	local stats = Instance.new("Folder")
+	stats.Name = "leaderstats"
+	stats.Parent = player
+end)</code></pre>
   </section>
 
-  <!-- 6. AVAILABILITY -->
-  <section id="availability">
-    <h2>Availability</h2>
-    <p><span class="status">[Open for commissions]</span> About [10] hours a week. Most effects take [1 to 3 days].</p>
+  <section id="modeling" class="block" style="--c:var(--red)">
+    <h2>Modeling</h2>
+    <p class="intro">[Models made in Blender and imported to Roblox.]</p>
+    <h3>Weapons and vehicles</h3>
+    <div class="row">
+      <figure><div class="media"></div><figcaption><b>[Model name]</b> [Triangle count, time taken]</figcaption></figure>
+      <figure><div class="media"></div><figcaption><b>[Model name]</b> [What it is and what you did]</figcaption></figure>
+    </div>
+    <h3>Props</h3>
+    <div class="row">
+      <figure><div class="media"></div><figcaption><b>[Model name]</b> [What it is and what you did]</figcaption></figure>
+      <figure><div class="media"></div><figcaption><b>[Model name]</b> [What it is and what you did]</figcaption></figure>
+    </div>
   </section>
 
-  <!-- 7. CONTACT -->
-  <section id="contact">
-    <h2>Contact</h2>
+  <section id="animation" class="block" style="--c:var(--yellow)">
+    <h2>Animation</h2>
+    <p class="intro">[R6 and R15 animations made in Blender and Moon Animator.]</p>
+    <h3>Combat</h3>
+    <div class="row">
+      <figure><div class="media"></div><figcaption><b>[Animation name]</b> [Sword combo, R6]</figcaption></figure>
+      <figure><div class="media"></div><figcaption><b>[Animation name]</b> [What it is and what you did]</figcaption></figure>
+    </div>
+    <h3>Idles and emotes</h3>
+    <div class="row">
+      <figure><div class="media"></div><figcaption><b>[Animation name]</b> [What it is and what you did]</figcaption></figure>
+      <figure><div class="media"></div><figcaption><b>[Animation name]</b> [What it is and what you did]</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="games" class="plain">
+    <h2>Games I worked on</h2>
+    <div class="games">
+      <a href="[game link]"><div class="icon"></div><b>[Game name]</b><span>[Building and VFX, 1.2M visits]</span></a>
+      <a href="[game link]"><div class="icon"></div><b>[Game name]</b><span>[Your role, visits]</span></a>
+      <a href="[game link]"><div class="icon"></div><b>[Game name]</b><span>[Your role, visits]</span></a>
+    </div>
+  </section>
+
+  <section id="contact" class="plain">
+    <h2>Work with me</h2>
+    <p>[Open for commissions, about 10 hours a week.] Prices start at [1,500 Robux] per piece and depend on size. [Half up front, half on delivery.]</p>
     <p>The fastest way to reach me is Discord: <b>[username]</b></p>
     <div class="buttons">
-      <a class="btn" href="[discord link]">Discord</a>
-      <a class="btn alt" href="https://www.roblox.com/users/[id]/profile">Roblox</a>
-      <a class="btn alt" href="https://x.com/[handle]">X / Twitter</a>
+      <a class="btn" href="[discord link]">Message me on Discord</a>
+      <a class="btn ghost" href="https://www.roblox.com/users/[id]/profile">Roblox profile</a>
     </div>
   </section>
 </main>
 
-<footer>© [Your name]</footer>
+<footer>[Your name], [2026]</footer>
+<script src="tunnel.js"></script>
 </body>
 </html>
