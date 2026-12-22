@@ -303,9 +303,6 @@ export function createStage(canvas, data) {
       api.onProgress(t, target);
       if (t === 0) active = null;
     }
-    // the running figure keeps moving while its book is in view
-    const runner = !still && books.find((b) => b.crystal.userData.pose && (b === active || (!active && Math.abs(books.indexOf(b) - shown) < 1.5)));
-    if (runner) { runner.crystal.userData.pose(now / 1000); dirty = true; }
     if (turn) { turn.k += dt / .75; dirty = true; if (turn.k >= 1) turn = null; }
     if (!dirty) return; // nothing moved: leave the battery alone
     dirty = false;

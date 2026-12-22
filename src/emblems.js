@@ -15,20 +15,19 @@ const shapes = {
     s.holes.push(door);
     return [extrude(s, .3)];
   },
-  vfx() { // sword slash
-    const blade = (r, width, from, to) => {
-      const s = new THREE.Shape(), n = 48, at = (k, d) => {
-        const a = from + (to - from) * k;
-        return new THREE.Vector2(Math.cos(a) * d, Math.sin(a) * d);
-      };
-      const pts = [];
-      for (let i = 0; i <= n; i++) pts.push(at(i / n, r + Math.sin(Math.PI * i / n) * width));
-      for (let i = n - 1; i > 0; i--) pts.push(at(i / n, r - Math.sin(Math.PI * i / n) * width * .15));
-      s.setFromPoints(pts);
-      return extrude(s, .1);
+  vfx() { // flame
+    const flame = (p, k, y) => {
+      p.moveTo(0, -.5 * k + y);
+      p.bezierCurveTo(.3 * k, -.5 * k + y, .42 * k, -.28 * k + y, .38 * k, -.04 * k + y);
+      p.bezierCurveTo(.35 * k, .12 * k + y, .22 * k, .16 * k + y, .2 * k, .3 * k + y);
+      p.bezierCurveTo(.1 * k, .2 * k + y, .1 * k, .4 * k + y, -.06 * k, .58 * k + y);
+      p.bezierCurveTo(-.06 * k, .3 * k + y, -.38 * k, .16 * k + y, -.38 * k, -.14 * k + y);
+      p.bezierCurveTo(-.4 * k, -.36 * k + y, -.24 * k, -.5 * k + y, 0, -.5 * k + y);
+      return p;
     };
-    // one long diagonal cut with a thinner one trailing it
-    return [blade(.8, .2, 1.45, 3.3), blade(.56, .08, 1.6, 3.15)];
+    const s = flame(new THREE.Shape(), 1, 0);
+    s.holes.push(flame(new THREE.Path(), .4, -.18));
+    return [extrude(s, .22)];
   },
   scripting() { // { }
     const out = [];
@@ -40,44 +39,12 @@ const shapes = {
     }
     return out;
   },
-  modelling() { return [new THREE.BoxGeometry(.56, .56, .56).rotateY(Math.PI / 4).rotateX(.6)]; },
+  modelling() { return [new THREE.IcosahedronGeometry(.5, 0).rotateX(.3)]; },
+  animation() { // a ball caught in five frames
+    return [[-.44, -.34, .07], [-.34, .02, .1], [-.14, .27, .13], [.12, .22, .165], [.32, -.14, .22]]
+      .map(([x, y, r]) => new THREE.SphereGeometry(r, 40, 28).translate(x, y, 0));
+  },
 };
-
-// A running figure. Each limb is two joints so the knees and elbows bend.
-function runner(glass) {
-  const g = new THREE.Group();
-  const bone = (parent, len, r) => {
-    const joint = new THREE.Group();
-    joint.add(new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 20).translate(0, -len / 2, 0), glass));
-    parent.add(joint);
-    return joint;
-  };
-  const body = new THREE.Group();
-  body.rotation.z = -.2; // leaning into the run
-  g.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.12, 32, 24), glass);
-  head.position.y = .42;
-  body.add(head);
-  bone(body, .28, .08).position.y = .24;
-  const limbs = [[.21, .2, .055, 0], [.21, .2, .055, Math.PI], [-.06, .24, .065, Math.PI], [-.06, .24, .065, 0]]
-    .map(([y, len, r, phase], i) => {
-      const upper = bone(body, len, r), lower = bone(upper, len, r * .9);
-      upper.position.set(0, y, i % 2 ? -.07 : .07);
-      lower.position.y = -len;
-      return { upper, lower, phase, leg: i > 1 };
-    });
-  g.userData.pose = (time) => {
-    const a = time * 7;
-    for (const { upper, lower, phase, leg } of limbs) {
-      const swing = Math.sin(a + phase);
-      upper.rotation.z = swing * (leg ? .85 : 1);
-      lower.rotation.z = leg ? -.25 - .95 * Math.max(0, Math.cos(a + phase)) : 1.3;
-    }
-    body.position.y = Math.abs(Math.cos(a)) * .05;
-  };
-  g.userData.pose(.2);
-  return g;
-}
 
 export function emblem(book) {
   const glass = new THREE.MeshPhysicalMaterial({
@@ -94,20 +61,11 @@ export function emblem(book) {
       #include <opaque_fragment>`);
   };
   const group = new THREE.Group();
-  if (book.id === 'animation') {
-    const figure = runner(glass);
-    group.add(figure);
-    group.userData.pose = figure.userData.pose;
-  } else {
-    // centre the whole logo so it sits in the middle of the gold ring
-    const parts = shapes[book.id](), box = new THREE.Box3();
-    for (const g of parts) { g.computeBoundingBox(); box.union(g.boundingBox); }
-    const mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
-    group.scale.setScalar(Math.min(1, 1 / Math.max(size.x, size.y))); // every logo fits its ring
-    for (const g of parts) group.add(new THREE.Mesh(g.translate(-mid.x, -mid.y, 0), glass));
-  }
-  const holder = new THREE.Group().add(group); // stage.js sets the holder's scale, so this one survives
-  holder.userData.pose = group.userData.pose;
-  holder.traverse((o) => o.layers.set(1)); // kept out of the floor reflection, which would double the glass cost
-  return holder;
+  // centre each logo so it sits in the middle of its gold ring
+  const parts = shapes[book.id](), box = new THREE.Box3();
+  for (const g of parts) { g.computeBoundingBox(); box.union(g.boundingBox); }
+  const mid = box.getCenter(new THREE.Vector3());
+  for (const g of parts) group.add(new THREE.Mesh(g.translate(-mid.x, -mid.y, 0), glass));
+  group.traverse((o) => o.layers.set(1)); // kept out of the floor reflection, which would double the glass cost
+  return group;
 }
