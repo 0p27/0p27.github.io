@@ -1,0 +1,243 @@
+// Page behaviour: shelf scroll, opening and closing books, chapters, the viewer and contact.
+// Words and media live in content.js. After changing anything in src/, rebuild scene.js:
+//   npm i --no-save three@0.188 esbuild
+//   npx esbuild src/main.js --bundle --minify --format=esm --external:./content.js --outfile=scene.js
+import { site, books } from './content.js';
+import { createStage } from './stage.js';
+
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement, reader = $('reader'), track = $('track'), chapterEl = $('chapter');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const link = (u) => /^https:\/\//.test(u) ? esc(u) : '#';
+
+const icon = (id) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${{
+  building: '<path d="M3 11 12 3l9 8h-2v10H5V11zM10 21v-5a2 2 0 0 1 4 0v5"/>',
+  vfx: '<path d="M12 22c4 0 7-2.700 7-6.600 0-4-3-5-3.500-8.400-1.500.500-2 1.500-2 3C12.500 8 12 5 9.500 2 9.500 7 5 9.500 5 15.400 5 19.300 8 22 12 22z"/>',
+  scripting: '<path d="M9 3C6 3 6 4.500 6 7s0 4-3 5c3 1 3 2.500 3 5s0 4 3 4M15 3c3 0 3 1.500 3 4s0 4 3 5c-3 1-3 2.500-3 5s0 4-3 4"/>',
+  modelling: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>',
+  animation: '<circle cx="4.500" cy="18.500" r="1.500"/><circle cx="6.500" cy="11" r="2"/><circle cx="11.500" cy="6" r="2.500"/><circle cx="18" cy="14" r="4"/>',
+}[id] || ''}</svg>`;
+
+// ---------- Fill the page ----------
+document.title = `${site.name}, Roblox developer`;
+$('name').textContent = site.name;
+$('line').textContent = site.line;
+$('dock').innerHTML = books.map((b) => `<button aria-label="${esc(b.title)}">${icon(b.id)}<span class="label"><span class="open">Open </span>${esc(b.title)}</span></button>`).join('');
+const dock = [...$('dock').children];
+track.innerHTML = '<div></div>'.repeat(books.length);
+
+let stage = null;
+try { stage = createStage($('scene'), books); } catch (e) { console.warn('3D is off:', e); document.body.classList.add('flat'); }
+
+// ---------- Shelf ----------
+let front = -1, current = null, chapter = 0;
+const step = () => track.children[1].offsetTop - track.children[0].offsetTop;
+function setFront(i) {
+  if (i === front) return;
+  front = i;
+  dock.forEach((b, n) => {
+    b.toggleAttribute('aria-current', n === i);
+    b.setAttribute('aria-label', n === i ? `Open ${books[n].title}` : books[n].title);
+  });
+  root.style.setProperty('--leather', books[i].leather);
+}
+function onScroll() {
+  if (current !== null) return;
+  const p = Math.min(books.length - 1, Math.max(0, scrollY / step()));
+  stage?.shelf(p);
+  setFront(Math.round(p));
+}
+const goTo = (i, smooth = true) => scrollTo({ top: Math.min(books.length - 1, Math.max(0, i)) * step(), behavior: smooth && !still ? 'smooth' : 'instant' });
+addEventListener('scroll', onScroll, { passive: true });
+dock.forEach((b, i) => { b.onclick = () => i === front ? openBook(i) : goTo(i); });
+
+let from = null;
+track.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; });
+track.addEventListener('pointerup', (e) => {
+  if (!from) return;
+  const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null;
+  if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) return goTo(front - Math.sign(dx));
+  if (Math.hypot(dx, dy) > 8) return;
+  const i = stage?.hit(e.clientX, e.clientY) ?? -1;
+  if (i === front) openBook(i); else if (i >= 0) goTo(i);
+});
+track.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  stage?.aim(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1);
+  track.style.cursor = (stage?.hit(e.clientX, e.clientY) ?? -1) >= 0 ? 'pointer' : '';
+});
+
+// ---------- Works ----------
+const ytId = (s) => /^[\w-]{11}$/.test(s || '') ? s : null;
+function thumb(w, id) {
+  if (w.image) return `<img src="${esc(w.image)}" alt="" loading="lazy">`;
+  if (w.video) return `<video src="${esc(w.video)}" ${still ? '' : 'autoplay'} muted loop playsinline preload="metadata"></video>`;
+  if (ytId(w.youtube)) return `<img src="https://i.ytimg.com/vi/${w.youtube}/hqdefault.jpg" alt="" loading="lazy">`;
+  return icon(id);
+}
+function full(w, id) {
+  if (ytId(w.youtube)) return `<iframe src="https://www.youtube-nocookie.com/embed/${w.youtube}?autoplay=1&playsinline=1" title="${esc(w.title)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  if (w.video) return `<video src="${esc(w.video)}" autoplay loop controls playsinline></video>`;
+  return thumb(w, id);
+}
+function worksOf(ch) {
+  const list = [...ch.works];
+  while (list.length < 3) list.push({ title: 'Coming soon' });
+  return list;
+}
+function showChapter(i) {
+  chapter = i;
+  const b = books[current], ch = b.chapters[i];
+  chapterEl.innerHTML = `<h3>${esc(ch.name)}</h3><p>${esc(ch.about)}</p><div class="works">${worksOf(ch).map((w) =>
+    `<button class="work"><div class="thumb">${thumb(w, b.id)}</div><b>${esc(w.title)}</b>${w.note ? `<span>${esc(w.note)}</span>` : ''}</button>`).join('')}</div>`;
+  chapterEl.querySelectorAll('.work').forEach((el, n) => { el.onclick = () => view(worksOf(ch)[n], b, el.querySelector('.thumb')); });
+  [...$('chapters').children].forEach((el, n) => {
+    el.toggleAttribute('aria-current', n === i);
+    if (n === i && !reader.classList.contains('spread')) $('chapters').scrollTo({ left: el.offsetLeft - 40, behavior: 'smooth' });
+  });
+}
+let turning = 0;
+function turnTo(i) {
+  if (i === chapter) return;
+  stage?.turn(Math.sign(i - chapter));
+  chapterEl.classList.add('turning');
+  clearTimeout(turning);
+  turning = setTimeout(() => {
+    if (current === null) return;
+    showChapter(i);
+    chapterEl.scrollTop = 0;
+    if (reader.classList.contains('single')) reader.scrollTop = Math.min(reader.scrollTop, $('chapters').offsetTop);
+    chapterEl.classList.remove('turning');
+  }, still ? 0 : 330);
+}
+const readScroll = () => stage?.scroll(chapterEl.scrollTop + reader.scrollTop);
+reader.addEventListener('scroll', readScroll, { passive: true });
+chapterEl.addEventListener('scroll', readScroll, { passive: true });
+
+// ---------- Open and close a book. The address changes too, so the back button closes it. ----------
+function openBook(i) { if (current === null && (!stage || stage.has(i))) { history.pushState({ book: i }, '', '#' + books[i].id); enter(i); } }
+function enter(i) {
+  const b = books[i];
+  if (scrollY !== i * step()) goTo(i, false);
+  setFront(i);
+  current = i;
+  $('book-title').textContent = b.title;
+  $('book-line').textContent = b.line;
+  $('chapters').innerHTML = b.chapters.map((c) => `<button>${esc(c.name)}</button>`).join('');
+  [...$('chapters').children].forEach((el, n) => { el.onclick = () => turnTo(n); });
+  reader.scrollTop = chapterEl.scrollTop = 0;
+  showChapter(0);
+  chapterEl.classList.remove('turning');
+  document.body.classList.add('reading');
+  root.classList.add('locked');
+  $('home').inert = true;
+  if (stage) stage.open(i); else reveal(true);
+}
+function reveal(on) {
+  if (reader.classList.contains('shown') === on) return;
+  reader.classList.toggle('shown', on);
+  reader.inert = !on;
+  if (on) $('book-close').focus({ preventScroll: true });
+}
+if (stage) stage.onProgress = (t, target) => {
+  reveal(target === 1 && t > .8);
+  if (t === 0) left();
+};
+function left() { // the camera is back at the shelf
+  current = null;
+  document.body.classList.remove('reading');
+  root.classList.remove('locked');
+  $('home').inert = false;
+  chapterEl.innerHTML = '';
+  dock[front].focus({ preventScroll: true });
+}
+function leave() {
+  if (current === null) return;
+  clearTimeout(turning);
+  reveal(false);
+  if (stage) stage.close(); else left();
+}
+function closeBook() { if (history.state?.book !== undefined) history.back(); else { history.replaceState(null, '', location.pathname); leave(); } }
+addEventListener('popstate', () => {
+  const i = books.findIndex((b) => '#' + b.id === location.hash);
+  if (i < 0) leave(); else if (current === null) enter(i);
+});
+$('book-close').onclick = closeBook;
+
+addEventListener('keydown', (e) => {
+  if (document.querySelector('dialog[open]')) return; // dialogs handle their own Escape
+  if (e.key === 'Escape' && current !== null) closeBook();
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (!d) return;
+  if (current === null) goTo(front + d);
+  else if (reader.classList.contains('shown') && books[current].chapters[chapter + d]) turnTo(chapter + d);
+});
+
+// ---------- Dialogs: a piece of work grows out of its own thumbnail and shrinks back into it ----------
+const viewer = $('viewer');
+function animate(el, box, out) {
+  const r = el.getBoundingClientRect();
+  const at = `translate(${box.left + box.width / 2 - r.left - r.width / 2}px, ${box.top + box.height / 2 - r.top - r.height / 2}px) scale(${box.width / r.width})`;
+  const frames = [{ transform: at, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }];
+  return el.animate(frames, { duration: still ? 1 : out ? 320 : 460, easing: 'cubic-bezier(.3, 0, .1, 1)', direction: out ? 'reverse' : 'normal', fill: 'both' });
+}
+function openDialog(el, source) {
+  el.showModal();
+  requestAnimationFrame(() => el.classList.add('in'));
+  const intro = animate(el, source.getBoundingClientRect());
+  intro.onfinish = () => intro.cancel();
+  let closing = false;
+  el.shut = () => {
+    if (closing) return;
+    closing = true;
+    el.classList.remove('in');
+    const a = animate(el, source.getBoundingClientRect(), true);
+    a.onfinish = () => { el.close(); el.innerHTML = ''; a.cancel(); };
+  };
+  el.oncancel = (e) => { e.preventDefault(); el.shut(); };
+  el.onclick = (e) => { if (e.target === el || e.target.closest('[data-shut]')) el.shut(); };
+}
+const closeButton = '<button class="glass pill" data-shut autofocus>Close <kbd>Esc</kbd></button>';
+function view(w, b, source) {
+  const empty = !(w.image || w.video || w.youtube || w.code);
+  viewer.innerHTML = `${w.code && !(w.image || w.video || w.youtube) ? '' : `<div class="thumb">${full(w, b.id)}</div>`}
+    ${w.code ? `<pre><code>${esc(w.code)}</code></pre>` : ''}
+    <div class="dialog-foot"><div><h3 id="viewer-title">${esc(w.title)}</h3><p>${esc(empty ? 'This piece is not on the site yet.' : w.note)}</p></div>${closeButton}</div>`;
+  openDialog(viewer, source);
+}
+$('contact-open').onclick = (e) => {
+  const rows = (title, html) => html ? `<h3>${title}</h3>${html}` : '';
+  const links = [site.roblox && ['Roblox profile', site.roblox], site.x && ['X', site.x]].filter(Boolean);
+  const any = site.discord || links.length;
+  $('contact').innerHTML = `<h2 id="contact-title">Contact</h2>
+    <p>${site.discord ? `Message me on Discord: <b>${esc(site.discord)}</b>` : any ? '' : 'Contact details are being added.'}</p>
+    ${site.availability ? `<p>${esc(site.availability)}</p>` : ''}
+    ${rows('Prices', site.prices.map((p) => `<div class="row">${esc(p.what)}<span>${esc(p.price)}</span></div>`).join(''))}
+    ${rows('Games I worked on', site.games.map((g) => `<a class="row" href="${link(g.link)}">${g.icon ? `<img src="${esc(g.icon)}" alt="">` : ''}${esc(g.name)}<span>${esc(g.role)}</span></a>`).join(''))}
+    <div class="links">${links.map(([n, u]) => `<a class="glass pill" href="${link(u)}">${n}</a>`).join('')}${closeButton}</div>`;
+  openDialog($('contact'), e.currentTarget);
+};
+
+// ---------- Start ----------
+let size = '';
+function layout() {
+  // Phones resize the window when the address bar hides; the canvas keeps the large size and does not jump
+  const w = innerWidth, h = $('scene').clientHeight, vh = innerHeight;
+  const spread = w / vh >= 1.12 && vh >= 560;
+  reader.className = `${spread ? 'spread' : 'single'}${reader.classList.contains('shown') ? ' shown' : ''}`;
+  if (size !== (size = `${w}x${h}`)) stage?.resize(w, h, spread);
+  const r = spread && (stage?.pageRect() || { x: w * .03, y: vh * .03, w: w * .47, h: vh * .94 });
+  if (r) for (const [k, v] of Object.entries({ sx: r.x, sy: r.y, pw: r.w, ph: r.h })) reader.style.setProperty('--' + k, v + 'px');
+}
+addEventListener('resize', () => { layout(); if (current === null) onScroll(); });
+history.scrollRestoration = 'manual';
+layout();
+const first = Math.max(0, books.findIndex((b) => '#' + b.id === location.hash));
+goTo(first, false);
+onScroll();
+if (stage) {
+  await Promise.race([document.fonts.load('100px Caprasimo'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
+  await stage.build(() => { stage.shelf(first); $('scene').classList.add('ready'); });
+}
+if (location.hash === '#' + books[first].id && current === null) enter(first);
