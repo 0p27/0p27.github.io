@@ -1,6 +1,5 @@
 // One silver logo per book, traced from Toby's artwork. They sit in the cover and turn as you scroll.
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 // Points below are pixels on the artwork (y down); emblem() flips, centres and sizes them.
 const extrude = (shape) => new THREE.ExtrudeGeometry(shape, { depth: 24, bevelThickness: 7, bevelSize: 3, bevelOffset: -3, bevelSegments: 4, curveSegments: 24 }).translate(0, 0, -12);
@@ -19,13 +18,20 @@ function smooth(r, ...pts) {
   return extrude(s);
 }
 
+// cube corners for the Modelling logo
+const T = [0, -90], UR = [78, -45], LR = [78, 45], B = [0, 90], LL = [-78, 45], UL = [-78, -45], C = [0, 0];
+const bar = ([ax, ay], [bx, by], w) => {
+  const l = Math.hypot(bx - ax, by - ay), x = (ay - by) / l * w / 2, y = (bx - ax) / l * w / 2;
+  return poly([ax + x, ay + y], [bx + x, by + y], [bx - x, by - y], [ax - x, ay - y]);
+};
+
 const shapes = {
   scripting: () => [ // </>
     smooth(10, [157, 387], [171, 401], [122, 450], [171, 496], [157, 510], [97, 450]),
     smooth(9, [227, 367], [245, 372], [197, 531], [179, 526]),
     smooth(10, [263, 387], [323, 450], [263, 510], [249, 496], [298, 450], [249, 401]),
   ],
-  modelling: () => [new RoundedBoxGeometry(118, 118, 118, 3, 5).rotateY(Math.PI / 4).rotateX(.55)],
+  modelling: () => [...[[T, UR], [UR, LR], [LR, B], [B, LL], [LL, UL], [UL, T], [C, UL], [C, UR], [C, B]].map(([p, q]) => bar(p, q, 11)), ...[T, UR, LR, B, LL, UL, C].map(([x, y]) => dot(x, y, 15))],
   vfx: () => Array.from({ length: 7 }, (_, n) => { // swirl of seven blades
     const outer = [], inner = [], steps = 32;
     for (let i = 0; i <= steps; i++) {
