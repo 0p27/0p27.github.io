@@ -13,14 +13,14 @@ const link = (u) => /^https:\/\//.test(u) ? esc(u) : '#';
 
 const icon = (id) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${{
   building: '<path d="M3 11 12 3l9 8h-2v10H5V11zM10 21v-5a2 2 0 0 1 4 0v5"/>',
-  vfx: '<path d="M12 22c4 0 7-2.700 7-6.600 0-4-3-5-3.500-8.400-1.500.500-2 1.500-2 3C12.500 8 12 5 9.500 2 9.500 7 5 9.500 5 15.400 5 19.300 8 22 12 22z"/>',
+  vfx: '<path d="M21 3C11 4 4 10 3 21 8 12 13 7 21 3zM20 9c-5 2-8 5-10 10"/>',
   scripting: '<path d="M9 3C6 3 6 4.500 6 7s0 4-3 5c3 1 3 2.500 3 5s0 4 3 4M15 3c3 0 3 1.500 3 4s0 4 3 5c-3 1-3 2.500-3 5s0 4-3 4"/>',
   modelling: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>',
-  animation: '<circle cx="4.500" cy="18.500" r="1.500"/><circle cx="6.500" cy="11" r="2"/><circle cx="11.500" cy="6" r="2.500"/><circle cx="18" cy="14" r="4"/>',
+  animation: '<circle cx="15" cy="4.500" r="2"/><path d="m13 8.500-3 6.500 4 3-1 4.500M10 15l-3 3H3M13 9l-4-.500L7 12M12.500 10l3 2.500 3.500-.500"/>',
 }[id] || ''}</svg>`;
 
 // ---------- Fill the page ----------
-document.title = `${site.name}, Roblox developer`;
+document.title = site.name;
 $('name').textContent = site.name;
 $('line').textContent = site.line;
 $('dock').innerHTML = books.map((b) => `<button aria-label="${esc(b.title)}">${icon(b.id)}<span class="label"><span class="open">Open </span>${esc(b.title)}</span></button>`).join('');
@@ -30,6 +30,8 @@ track.innerHTML = '<div></div>'.repeat(books.length);
 let stage = null;
 try { stage = createStage($('scene'), books); } catch (e) { console.warn('3D is off:', e); document.body.classList.add('flat'); }
 
+// Discord logo on its own small piece of glass
+const discord = '<span class="chip glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.042-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .079.01c.12.099.246.198.373.292a.077.077 0 0 1-.007.128 12.299 12.299 0 0 1-1.873.891.077.077 0 0 0-.04.107c.36.698.771 1.363 1.225 1.993a.076.076 0 0 0 .084.029 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029zM8.02 15.331c-1.182 0-2.157-1.085-2.157-2.419s.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419s.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></span>';
 // ---------- Shelf ----------
 let front = -1, current = null, chapter = 0;
 const step = () => track.children[1].offsetTop - track.children[0].offsetTop;
@@ -211,10 +213,11 @@ $('contact-open').onclick = (e) => {
   const links = [site.roblox && ['Roblox profile', site.roblox], site.x && ['X', site.x]].filter(Boolean);
   const any = site.discord || links.length;
   $('contact').innerHTML = `<h2 id="contact-title">Contact</h2>
-    <p>${site.discord ? `Message me on Discord: <b>${esc(site.discord)}</b>` : any ? '' : 'Contact details are being added.'}</p>
+    ${site.discord ? `<p class="handle">${discord}<b>${esc(site.discord)}</b></p>` : any ? '' : '<p>Contact details are being added.</p>'}
     ${site.availability ? `<p>${esc(site.availability)}</p>` : ''}
     ${rows('Prices', site.prices.map((p) => `<div class="row">${esc(p.what)}<span>${esc(p.price)}</span></div>`).join(''))}
     ${rows('Games I worked on', site.games.map((g) => `<a class="row" href="${link(g.link)}">${g.icon ? `<img src="${esc(g.icon)}" alt="">` : ''}${esc(g.name)}<span>${esc(g.role)}</span></a>`).join(''))}
+    <p class="more">More ways to reach me will be added later.</p>
     <div class="links">${links.map(([n, u]) => `<a class="glass pill" href="${link(u)}">${n}</a>`).join('')}${closeButton}</div>`;
   openDialog($('contact'), e.currentTarget);
 };

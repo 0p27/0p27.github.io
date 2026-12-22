@@ -257,11 +257,13 @@ export function createStage(canvas, data) {
       // the crystal lifts out of the cover and settles over the page
       const c = b.crystal, up = b === active ? part(t, .02, .9) : 0;
       const hover = b === active ? part(t, .02, .35) * (1 - part(t, .74, 1)) : 0; // stays above the turning pages
-      const rest = spread ? [-BW / 2 - PW * .5, -.08, .5] : [reading().height * (vw / vh) * (vw > vh ? .2 : .29), reading().height * .325, .3];
-      const face = -.35 + s * .5; // stand clear of the cover when turned
-      c.position.set(mix(0, rest[0], up), mix(BH * (.5 - 520 / 1434), rest[1], up), mix(BD / 2 + .16 + .34 * Math.abs(Math.sin(face)), rest[2], up) + hover * 1.8);
-      c.scale.setScalar(mix(.84, spread ? .9 : .33 * Math.min(1, reading().height / 2), up) * (1 - hover * .35));
-      c.rotation.set(tilt.y * .2 + up * .12, face + tilt.x * .35 + up * (Math.PI * 2 - .12) + scrolled * .0055, 0);
+      const rest = spread ? [-BW / 2 - PW * .5, -.08, .5] : [reading().height * (vw / vh) * (vw > vh ? .2 : .27), reading().height * .27, .3];
+      // on the shelf it lies close and nearly flat to the cover, so it stays inside the ring from any angle
+      const face = s * .1;
+      c.position.set(mix(0, rest[0], up), mix(BH * (.5 - 520 / 1434), rest[1], up), mix(BD / 2 + .09, rest[2], up) + hover * 1.8);
+      const size = mix(.84, spread ? .9 : .33 * Math.min(1, reading().height / 2), up) * (1 - hover * .35);
+      c.scale.set(size, size, size * mix(.5, 1, up)); // shallow while on the cover
+      c.rotation.set(tilt.y * .08 + up * .12, face + tilt.x * .12 + up * (Math.PI * 2 - .12) + scrolled * .0055, 0);
     });
 
     if (active) {
@@ -276,9 +278,9 @@ export function createStage(canvas, data) {
 
     // Camera
     const half = Math.tan(THREE.MathUtils.degToRad(15)) * 2;
-    const dist = Math.max(9.2, BW / .66 / (half * wide)) + (1 - ease(intro)) * 3;
+    const dist = Math.max(9.2, BW / (wide < .8 ? .62 : .66) / (half * wide)) + (1 - ease(intro)) * 3;
     const r = reading(), near = r.height / half;
-    const lift = wide < .8 ? .12 : .02; // keep the book clear of the name on phones
+    const lift = wide < .8 ? .17 : .02; // keep the book clear of the name on phones
     camera.position.set(mix(tilt.x * .35, r.x, move), mix(1.85 + dist * lift * .5, BH / 2, move), mix(dist, near + 2.4 + .02, move));
     camera.lookAt(mix(0, r.x, move), mix(1.3 + dist * lift * .35, BH / 2, move), mix(0, 2.4, move));
     key.target.position.set(0, 1.2, mix(0, 2, move));
@@ -301,6 +303,9 @@ export function createStage(canvas, data) {
       api.onProgress(t, target);
       if (t === 0) active = null;
     }
+    // the running figure keeps moving while its book is in view
+    const runner = !still && books.find((b) => b.crystal.userData.pose && (b === active || (!active && Math.abs(books.indexOf(b) - shown) < 1.5)));
+    if (runner) { runner.crystal.userData.pose(now / 1000); dirty = true; }
     if (turn) { turn.k += dt / .75; dirty = true; if (turn.k >= 1) turn = null; }
     if (!dirty) return; // nothing moved: leave the battery alone
     dirty = false;

@@ -8,10 +8,10 @@
 // A chapter shows at least three slots; the ones without work say "Coming soon".
 
 export const site = {
-  name: '0p27',
+  name: 'Bandeetas Portfolio',
   line: 'I make builds, effects, systems, models and animations for Roblox. Open a book to see the work.',
   // Leave anything empty ('' or []) and it stays hidden.
-  discord: '',      // your username
+  discord: 'bandeetas.', // your username
   roblox: '',       // full link to your profile
   x: '',            // full link to your profile
   availability: '', // e.g. 'Open for commissions, about 10 hours a week.'
@@ -26,8 +26,6 @@ export const books = [
     chapters: [
       { name: 'Maps', about: 'Full play spaces, laid out so players always know where to go.', works: [] },
       { name: 'Lobbies', about: 'The first thing a player sees when they join.', works: [] },
-      { name: 'Realistic', about: 'Real materials, real scale and lighting to match.', works: [] },
-      { name: 'Low poly', about: 'Simple shapes and flat colour that run well on phones.', works: [] },
     ],
   },
   {
@@ -36,8 +34,6 @@ export const books = [
     chapters: [
       { name: 'Cartoon', about: 'Bold shapes, hard edges and bright colour.', works: [] },
       { name: 'Realism', about: 'Smoke, fire and light that belong in the scene.', works: [] },
-      { name: 'Abilities', about: 'Slashes, impacts, projectiles and charge-ups.', works: [] },
-      { name: 'Ambient', about: 'Rain, fog, embers and everything in the background.', works: [] },
     ],
   },
   {
@@ -46,8 +42,6 @@ export const books = [
     chapters: [
       { name: 'Gameplay', about: 'Rounds, quests, shops and the rules that hold a game together.', works: [] },
       { name: 'Combat', about: 'Hits, combos and cooldowns.', works: [] },
-      { name: 'Interface', about: 'Menus and HUDs that respond.', works: [] },
-      { name: 'Saving', about: 'Progress that is still there when a player comes back.', works: [] },
     ],
   },
   {
@@ -55,9 +49,7 @@ export const books = [
     line: 'Models made to be used in game, not only to be looked at.',
     chapters: [
       { name: 'Weapons', about: 'Swords, guns and tools.', works: [] },
-      { name: 'Vehicles', about: 'Cars, boats and anything else that moves.', works: [] },
       { name: 'Props', about: 'The small things that fill a world.', works: [] },
-      { name: 'Characters', about: 'People, creatures and what they wear.', works: [] },
     ],
   },
   {
@@ -66,8 +58,6 @@ export const books = [
     chapters: [
       { name: 'Movement', about: 'Idles, walks, runs and jumps.', works: [] },
       { name: 'Combat', about: 'Swings, hits and finishers.', works: [] },
-      { name: 'Emotes', about: 'Dances and reactions.', works: [] },
-      { name: 'Cutscenes', about: 'Characters and camera together.', works: [] },
     ],
   },
 ];
