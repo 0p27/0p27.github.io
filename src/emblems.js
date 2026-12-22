@@ -25,12 +25,7 @@ const shapes = {
     smooth(9, [227, 367], [245, 372], [197, 531], [179, 526]),
     smooth(10, [263, 387], [323, 450], [263, 510], [249, 496], [298, 450], [249, 401]),
   ],
-  modelling() { // cube, shaded per face like the artwork: light top, mid left, dark right
-    const g = new RoundedBoxGeometry(118, 118, 118, 3, 5).rotateY(Math.PI / 4).rotateX(.55), n = g.attributes.normal;
-    const tone = Array.from({ length: n.count }, (_, i) => Math.min(1.5, Math.max(.3, .55 + 1.1 * Math.max(0, n.getY(i)) - .4 * n.getX(i))));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(tone.flatMap((t) => [t, t, t]), 3));
-    return [g];
-  },
+  modelling: () => [new RoundedBoxGeometry(118, 118, 118, 3, 5).rotateY(Math.PI / 4).rotateX(.55)],
   vfx: () => Array.from({ length: 7 }, (_, n) => { // swirl of seven blades
     const outer = [], inner = [], steps = 32;
     for (let i = 0; i <= steps; i++) {
@@ -56,8 +51,16 @@ const shapes = {
 };
 
 export function emblem(book) {
-  const silver = new THREE.MeshStandardMaterial({ color: '#c3c8d1', metalness: .9, roughness: .34, envMapIntensity: 2.6, vertexColors: book.id === 'modelling' });
+  // unlit, so all five are exactly the same silver; the small tone steps only separate the faces
+  const silver = new THREE.MeshBasicMaterial({ color: '#cfd3da', vertexColors: true, toneMapped: false });
   const parts = shapes[book.id](), box = new THREE.Box3();
+  for (const g of parts) {
+    const n = g.attributes.normal;
+    g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: n.count }, (_, i) => {
+      const t = Math.min(1, .72 + .28 * Math.max(0, n.getZ(i)) + .18 * n.getY(i) - .08 * n.getX(i));
+      return [t, t, t];
+    }).flat(), 3));
+  }
   for (const g of parts) { g.computeBoundingBox(); box.union(g.boundingBox); }
   const mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
   const group = new THREE.Group();
