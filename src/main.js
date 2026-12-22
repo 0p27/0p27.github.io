@@ -12,11 +12,11 @@ const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0
 const link = (u) => /^https:\/\//.test(u) ? esc(u) : '#';
 
 const icon = (id) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${{
-  building: '<path d="M3 11 12 3l9 8h-2v10H5V11zM10 21v-5a2 2 0 0 1 4 0v5"/>',
-  vfx: '<path d="M12 22c4 0 7-2.700 7-6.600 0-4-3-5-3.500-8.400-1.500.500-2 1.500-2 3C12.500 8 12 5 9.500 2 9.500 7 5 9.500 5 15.400 5 19.300 8 22 12 22z"/>',
-  scripting: '<path d="M9 3C6 3 6 4.500 6 7s0 4-3 5c3 1 3 2.500 3 5s0 4 3 4M15 3c3 0 3 1.500 3 4s0 4 3 5c-3 1-3 2.500-3 5s0 4-3 4"/>',
+  building: '<path d="M3 21v-7l4-3v10zM9 21V5l4-2v18zM15 4l4 3v2M17 10l4 3v8h-3v-6"/>',
+  vfx: '<path d="M12 9c0-4 3-6 7-6M14.600 10.500c3.400-2 6.700-.500 8 2.500M14.600 13.500c3.400 2 4 5.600 2 8M12 15c0 4-3 6-7 6M9.400 13.500c-3.400 2-6.700.500-8-2.500M9.400 10.500c-3.400-2-4-5.600-2-8"/>',
+  scripting: '<path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/>',
   modelling: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/>',
-  animation: '<circle cx="4.500" cy="18.500" r="1.500"/><circle cx="6.500" cy="11" r="2"/><circle cx="11.500" cy="6" r="2.500"/><circle cx="18" cy="14" r="4"/>',
+  animation: '<circle cx="17" cy="4.500" r="2"/><path d="m14 8.500-3 6.500 5 3-2 4M11 15l-3 4-4 2M14 9l-4-.500L8 12M13.500 10l3 3 4-1.500M2 9h3M2 12h4"/>',
 }[id] || ''}</svg>`;
 
 // ---------- Fill the page ----------

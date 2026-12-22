@@ -1,71 +1,69 @@
-// One crystal per book. They sit in the cover and turn as you scroll.
+// One silver logo per book, traced from Toby's artwork. They sit in the cover and turn as you scroll.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-const extrude = (shape, depth = .2) => {
-  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: .05, bevelThickness: .1, bevelSegments: 8, curveSegments: 28 });
-  return g.translate(0, 0, -depth / 2);
-};
+// Points below are pixels on the artwork (y down); emblem() flips, centres and sizes them.
+const extrude = (shape) => new THREE.ExtrudeGeometry(shape, { depth: 24, bevelThickness: 7, bevelSize: 3, bevelOffset: -3, bevelSegments: 4, curveSegments: 24 }).translate(0, 0, -12);
+const v = ([x, y]) => new THREE.Vector2(x, -y);
+const poly = (...pts) => extrude(new THREE.Shape(pts.map(v)));
+const dot = (x, y, r) => extrude(new THREE.Shape().absarc(x, -y, r, 0, Math.PI * 2));
+// an outline with rounded corners, so each part of a logo is one solid piece with no seams
+function smooth(r, ...pts) {
+  const p = pts.map(v), s = new THREE.Shape();
+  p.forEach((c, i) => {
+    const near = (o) => c.clone().lerp(o, Math.min(.45, r / c.distanceTo(o)));
+    const a = near(p.at(i - 1)), b = near(p[(i + 1) % p.length]);
+    i ? s.lineTo(a.x, a.y) : s.moveTo(a.x, a.y);
+    s.quadraticCurveTo(c.x, c.y, b.x, b.y);
+  });
+  return extrude(s);
+}
 
 const shapes = {
-  building() { // house with an arched door
-    const s = new THREE.Shape();
-    s.moveTo(-.36, -.44); s.lineTo(.36, -.44); s.lineTo(.36, .06); s.lineTo(.46, .06); s.lineTo(0, .5); s.lineTo(-.46, .06); s.lineTo(-.36, .06); s.closePath();
-    const door = new THREE.Path();
-    door.moveTo(-.13, -.36); door.lineTo(-.13, -.08); door.absarc(0, -.08, .13, Math.PI, 0, true); door.lineTo(.13, -.36); door.closePath();
-    s.holes.push(door);
-    return [extrude(s, .3)];
+  scripting: () => [ // </>
+    smooth(10, [157, 387], [171, 401], [122, 450], [171, 496], [157, 510], [97, 450]),
+    smooth(9, [227, 367], [245, 372], [197, 531], [179, 526]),
+    smooth(10, [263, 387], [323, 450], [263, 510], [249, 496], [298, 450], [249, 401]),
+  ],
+  modelling() { // cube, shaded per face like the artwork: light top, mid left, dark right
+    const g = new RoundedBoxGeometry(118, 118, 118, 3, 5).rotateY(Math.PI / 4).rotateX(.55), n = g.attributes.normal;
+    const tone = Array.from({ length: n.count }, (_, i) => Math.min(1.5, Math.max(.3, .55 + 1.1 * Math.max(0, n.getY(i)) - .4 * n.getX(i))));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(tone.flatMap((t) => [t, t, t]), 3));
+    return [g];
   },
-  vfx() { // flame
-    const flame = (p, k, y) => {
-      p.moveTo(0, -.5 * k + y);
-      p.bezierCurveTo(.3 * k, -.5 * k + y, .42 * k, -.28 * k + y, .38 * k, -.04 * k + y);
-      p.bezierCurveTo(.35 * k, .12 * k + y, .22 * k, .16 * k + y, .2 * k, .3 * k + y);
-      p.bezierCurveTo(.1 * k, .2 * k + y, .1 * k, .4 * k + y, -.06 * k, .58 * k + y);
-      p.bezierCurveTo(-.06 * k, .3 * k + y, -.38 * k, .16 * k + y, -.38 * k, -.14 * k + y);
-      p.bezierCurveTo(-.4 * k, -.36 * k + y, -.24 * k, -.5 * k + y, 0, -.5 * k + y);
-      return p;
-    };
-    const s = flame(new THREE.Shape(), 1, 0);
-    s.holes.push(flame(new THREE.Path(), .4, -.18));
-    return [extrude(s, .22)];
-  },
-  scripting() { // { }
-    const out = [];
-    for (const d of [-1, 1]) {
-      const pts = [[.16, .46], [.3, .43], [.32, .3], [.32, .12], [.46, 0], [.32, -.12], [.32, -.3], [.3, -.43], [.16, -.46]]
-        .map(([x, y]) => new THREE.Vector3(x * d, y, 0));
-      out.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 90, .078, 20));
-      for (const p of [pts[0], pts.at(-1)]) out.push(new THREE.SphereGeometry(.078, 20, 14).translate(p.x, p.y, 0));
+  vfx: () => Array.from({ length: 7 }, (_, n) => { // swirl of seven blades
+    const outer = [], inner = [], steps = 32;
+    for (let i = 0; i <= steps; i++) {
+      const k = i / steps, a = n * Math.PI * 2 / 7 + k * 1.9, r = 34 + 60 * Math.sin(k * Math.PI / 2), w = 15 * Math.sin(Math.PI * k ** .8);
+      outer.push([Math.cos(a) * (r + w), Math.sin(a) * (r + w)]);
+      if (i && i < steps) inner.unshift([Math.cos(a) * (r - w * .35), Math.sin(a) * (r - w * .35)]);
     }
-    return out;
-  },
-  modelling() { return [new THREE.IcosahedronGeometry(.5, 0).rotateX(.3)]; },
-  animation() { // a ball caught in five frames
-    return [[-.44, -.34, .07], [-.34, .02, .1], [-.14, .27, .13], [.12, .22, .165], [.32, -.14, .22]]
-      .map(([x, y, r]) => new THREE.SphereGeometry(r, 40, 28).translate(x, y, 0));
-  },
+    return poly(...outer, ...inner);
+  }),
+  building: () => [ // towers
+    poly([1054, 465], [1104, 425], [1104, 539], [1054, 539]),
+    poly([1110, 369], [1152, 353], [1152, 539], [1110, 539]),
+    poly([1158, 361], [1208, 393], [1208, 420], [1180, 408], [1180, 539], [1158, 539]),
+    poly([1184, 418], [1258, 464], [1258, 539], [1237, 539], [1237, 468], [1205, 448], [1205, 539], [1184, 539]),
+  ],
+  animation: () => [ // runner with speed lines
+    dot(1541, 376, 21),
+    smooth(11, [1456, 385], [1500, 385], [1522, 399], [1546, 427], [1581, 410], [1594, 416], [1592, 431], [1543, 455], [1530, 450], [1512, 429], [1493, 456],
+      [1533, 477], [1537, 490], [1515, 537], [1501, 541], [1490, 530], [1508, 496], [1469, 472], [1450, 508], [1396, 540], [1381, 534], [1381, 520], [1431, 494],
+      [1473, 417], [1481, 408], [1469, 408], [1451, 438], [1437, 442], [1430, 430]),
+    ...[[1368, 411, 1429], [1364, 435, 1420], [1372, 459, 1430]].map(([x, y, end]) => smooth(3, [x, y - 4], [end, y - 4], [end, y + 4], [x, y + 4])),
+  ],
 };
 
 export function emblem(book) {
-  const glass = new THREE.MeshPhysicalMaterial({
-    transmission: 1, thickness: .9, ior: 1.62, roughness: .03, dispersion: 5, iridescence: .3, iridescenceIOR: 1.35,
-    attenuationColor: new THREE.Color(book.leather).lerp(new THREE.Color('#fff'), .75), attenuationDistance: 1.6,
-    envMapIntensity: 3.2, flatShading: book.id === 'modelling',
-  });
-  // pale rainbow light along the edges, like cut crystal
-  glass.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
-      float rim = 1. - abs(dot(normal, normalize(vViewPosition)));
-      vec3 prism = .72 + .28 * cos(6.283 * (rim * 1.1 + normal.x * .35 + vec3(0., .33, .67)) + 1.);
-      outgoingLight += prism * (pow(rim, 2.2) * .85 + .035 + .16 * smoothstep(-.2, 1., normal.y));
-      #include <opaque_fragment>`);
-  };
-  const group = new THREE.Group();
-  // centre each logo so it sits in the middle of its gold ring
+  const silver = new THREE.MeshStandardMaterial({ color: '#c3c8d1', metalness: .9, roughness: .34, envMapIntensity: 2.6, vertexColors: book.id === 'modelling' });
   const parts = shapes[book.id](), box = new THREE.Box3();
   for (const g of parts) { g.computeBoundingBox(); box.union(g.boundingBox); }
-  const mid = box.getCenter(new THREE.Vector3());
-  for (const g of parts) group.add(new THREE.Mesh(g.translate(-mid.x, -mid.y, 0), glass));
-  group.traverse((o) => o.layers.set(1)); // kept out of the floor reflection, which would double the glass cost
-  return group;
+  const mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  const group = new THREE.Group();
+  for (const g of parts) group.add(new THREE.Mesh(g.translate(-mid.x, -mid.y, 0), silver));
+  group.scale.setScalar(1.02 / Math.max(size.x, size.y)); // every logo fills its gold ring
+  const holder = new THREE.Group().add(group); // stage.js sets the holder's scale
+  holder.traverse((o) => o.layers.set(1)); // kept out of the floor reflection
+  return holder;
 }
