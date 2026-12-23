@@ -1,15 +1,14 @@
 // Everything written on the site lives here. Edit this file and nothing else to add work.
 //
 // A piece of work looks like one of these:
-//   { title: 'Fire slash', note: 'Sword ability, 2 days', youtube: 'VIDEO_ID' }
-//   { title: 'Sky lobby',  note: 'Lobby for 30 players',  image: 'media/sky-lobby.jpg' }
-//   { title: 'Run cycle',  note: 'R6, looping',           video: 'media/run.mp4' }
+//   { title: 'Fire slash', note: 'Sword ability, 2 days', video: 'media/fire-slash.mp4' }
+//   { title: 'Shop menu',  note: 'For a simulator',       image: 'media/shop.jpg' }
 //   { title: 'Round system', note: 'Map vote and winners', youtube: 'VIDEO_ID', code: `print("hi")` }
-// A chapter shows at least three slots; the ones without work say "Coming soon".
+// The first piece in `works` hangs in the wooden frame. Tapping the frame shows all of them.
+// An empty frame shows its number, 1 to 8, counted in the order below.
 
 export const site = {
   name: 'Bandeetas Portfolio',
-  line: 'I make builds, effects, systems, models and animations for Roblox. Open a book to see the work.',
   // Leave anything empty ('' or []) and it stays hidden.
   discord: 'bandeetas.', // your username
   roblox: '',       // full link to your profile
@@ -19,45 +18,21 @@ export const site = {
   games: [],        // e.g. { name: 'Game', role: 'All ability effects', link: 'https://...', icon: 'media/game.png' }
 };
 
-export const books = [
-  {
-    id: 'building', title: 'Building', leather: '#6e3a20',
-    line: 'Places made in Roblox Studio, from a single room to a full map.',
-    chapters: [
-      { name: 'Maps', about: 'Full play spaces, laid out so players always know where to go.', works: [] },
-      { name: 'Lobbies', about: 'The first thing a player sees when they join.', works: [] },
-    ],
-  },
-  {
-    id: 'vfx', title: 'VFX', leather: '#651319',
-    line: 'Effects made from particles, beams, trails and meshes.',
-    chapters: [
-      { name: 'Cartoon', about: 'Bold shapes, hard edges and bright colour.', works: [] },
-      { name: 'Realism', about: 'Smoke, fire and light that belong in the scene.', works: [] },
-    ],
-  },
-  {
-    id: 'scripting', title: 'Scripting', leather: '#27365a',
-    line: 'Game systems written in Luau, shown running in game.',
-    chapters: [
-      { name: 'Gameplay', about: 'Rounds, quests, shops and the rules that hold a game together.', works: [] },
-      { name: 'Combat', about: 'Hits, combos and cooldowns.', works: [] },
-    ],
-  },
-  {
-    id: 'modelling', title: 'Modelling', leather: '#39452a',
-    line: 'Models made to be used in game, not only to be looked at.',
-    chapters: [
-      { name: 'Weapons', about: 'Swords, guns and tools.', works: [] },
-      { name: 'Props', about: 'The small things that fill a world.', works: [] },
-    ],
-  },
-  {
-    id: 'animation', title: 'Animation', leather: '#4e2a48',
-    line: 'Movement for R6 and R15 characters.',
-    chapters: [
-      { name: 'Movement', about: 'Idles, walks, runs and jumps.', works: [] },
-      { name: 'Combat', about: 'Swings, hits and finishers.', works: [] },
-    ],
-  },
+export const categories = [
+  { id: 'vfx', title: 'VFX', frames: [
+    { name: 'Cartoon', works: [] }, // 1
+    { name: 'Realism', works: [] }, // 2
+  ] },
+  { id: 'scripting', title: 'Scripting', frames: [
+    { name: 'Gameplay', works: [] }, // 3
+    { name: 'Combat', works: [] },   // 4
+  ] },
+  { id: 'animation', title: 'Animation', frames: [
+    { name: 'Movement', works: [] }, // 5
+    { name: 'Combat', works: [] },   // 6
+  ] },
+  { id: 'ui', title: 'UI', frames: [
+    { name: 'Menus', works: [] }, // 7
+    { name: 'HUD', works: [] },   // 8
+  ] },
 ];

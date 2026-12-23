@@ -4,40 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bandeetas Portfolio</title>
-  <meta name="description" content="Roblox building, VFX, scripting, modelling and animation by Bandeetas.">
-  <meta name="theme-color" content="#1c0d05">
-  <link rel="preload" href="fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="description" content="Roblox VFX, scripting, animation and UI by Bandeetas.">
+  <meta name="theme-color" content="#1a1420">
+  <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <!-- Words, videos and images are in content.js -->
 <canvas id="scene" aria-hidden="true"></canvas>
-
-<div id="home">
-  <header class="intro">
-    <h1 id="name"></h1>
-    <p id="line"></p>
-  </header>
-  <button class="glass pill" id="contact-open">Contact</button>
-  <nav class="dock glass" id="dock" aria-label="Books"></nav>
-</div>
-<div id="track" aria-hidden="true"></div>
-
-<div id="reader" role="dialog" aria-modal="true" aria-labelledby="book-title" inert>
-  <div class="left">
-    <h2 id="book-title"></h2>
-    <p id="book-line"></p>
-    <div class="chapters glass" id="chapters" role="group" aria-label="Chapters"></div>
-  </div>
-  <div class="right glass">
-    <div id="chapter" aria-live="polite"></div>
-  </div>
-  <button class="glass pill close" id="book-close">Close <kbd>Esc</kbd></button>
-</div>
-
-<dialog id="viewer" class="glass" aria-labelledby="viewer-title"></dialog>
-<dialog id="contact" class="glass" aria-labelledby="contact-title"></dialog>
-
+<header>
+  <h1 id="name">Bandeetas Portfolio</h1>
+  <button id="back" hidden>Back</button>
+  <button id="contact-open">Contact</button>
+</header>
+<main id="spots"></main>
+<dialog id="viewer" aria-labelledby="viewer-title"></dialog>
+<dialog id="contact" aria-labelledby="contact-title"></dialog>
 <script type="module" src="scene.js"></script>
 </body>
 </html>
