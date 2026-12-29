@@ -140,7 +140,7 @@ export function createStage(canvas, categories, still) {
       const solid = new THREE.Group(), flat = new THREE.Group(), { x, up } = SPOTS[i];
       solid.position.x = flat.position.x = x;
       const top = up ? -.36 : -(R + CAP + .34); // under-the-shaft names sit between the shaft and their frames
-      const many = cat.frames.length > 2, cols = !many || tall ? 2 : 3; // more than two hang in rows
+      const many = cat.frames.length > 2, cols = !many || tall || cat.frames.length === 4 ? 2 : 3; // more than two hang in rows
       const W = many ? (tall ? 1.24 : 1.5) : tall ? 1.12 : 1.4, H = many ? W / 2 : tall ? 1.6 : .86;
       const outer = W + SIDE * 2, areas = [], clips = [];
       const labels = cat.frames.map((f) => word(f.name, .27, 800)), size = Math.min(1, outer / Math.max(...labels.map((l) => l.userData.w))); // one size for the whole set
@@ -221,11 +221,12 @@ export function createStage(canvas, categories, still) {
   let w = 1, h = 1, open = -1, names = [], shown = false;
   const now = { x: 0, y: 0, d: 10, th: 0, el: 0 }, vel = { x: 0, y: 0, d: 0, th: 0, el: 0 }, sway = { x: 0, y: 0 };
   function view(i) {
-    const s = SPOTS[i], set = sets[i], half = i < 0 ? 0 : Math.max(set.width, names[i].userData.w) / 2;
+    const s = SPOTS[i], set = sets[i], rows = i >= 0 && categories[i].frames.length > 2, // rows lean further out of view
+       half = i < 0 ? 0 : Math.max(set.width, names[i].userData.w) / 2;
     const box = i < 0 ? { x0: -6.45, x1: 1.28, y0: -R - CAP - .25, y1: R + CAP + .15 }
       : { x0: s.x - half, x1: s.x + half, y0: set.bottom, y1: s.up ? R + CAP + .2 : R + .12 };
     const tv = Math.tan(rad(camera.fov / 2)), bar = Math.min(.24, 84 / h); // keep clear of the top bar
-    const wide = (box.x1 - box.x0) * (i < 0 ? (w < h ? 1.05 : 1.1) : 1.09), high = (box.y1 - box.y0) * 1.08;
+    const wide = (box.x1 - box.x0) * (i < 0 ? (w < h ? 1.05 : 1.1) : rows ? 1.22 : 1.09), high = (box.y1 - box.y0) * (rows ? 1.18 : 1.08);
     const d = Math.max(wide / 2 / tv / camera.aspect, high / 2 / tv / (1 - bar));
     return { x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 + (i < 0 ? 0 : d * tv * bar * .5), d, th: rad(i < 0 ? 8 : s.up ? 14 : -14), el: rad(i < 0 ? 3 : 4) };
   }
