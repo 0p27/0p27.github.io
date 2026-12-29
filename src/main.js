@@ -14,7 +14,7 @@ document.title = site.name;
 $('name').textContent = site.name;
 // Real buttons lie invisibly over the 3D words and frames, so taps, keyboards and screen readers all work
 $('spots').innerHTML = categories.map((c, i) => `<section><button class="cat" data-i="${i}">${esc(c.title)}</button>${c.frames.map((f, j) =>
-  `<button class="frame" data-i="${i}" data-j="${j}" hidden><b aria-hidden="true">${i * 2 + j + 1}</b>${esc(f.name)}</button>`).join('')}</section>`).join('');
+  `<button class="frame" data-i="${i}" data-j="${j}" hidden>${f.number ? `<b aria-hidden="true">${f.number}</b>` : ''}${esc(f.name)}</button>`).join('')}</section>`).join('');
 const cats = [...document.querySelectorAll('.cat')], frames = [...document.querySelectorAll('.frame')];
 
 let stage = null, current = -1, pushed = false;
@@ -57,7 +57,7 @@ document.documentElement.addEventListener('pointerleave', () => stage?.sway(0, 0
 // ---------- Dialogs: grow out of what was tapped and shrink back into it ----------
 const ytId = (s) => /^[\w-]{11}$/.test(s || '') ? s : null;
 const full = (w) => ytId(w.youtube) ? `<iframe src="https://www.youtube-nocookie.com/embed/${w.youtube}?playsinline=1" title="${esc(w.title)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`
-  : w.video ? `<video src="${esc(w.video)}" autoplay muted loop controls playsinline></video>`
+  : w.video ? `<video src="${esc(w.video)}" ${w.image ? `poster="${esc(w.image)}"` : ''} autoplay muted loop controls playsinline></video>`
     : w.image ? `<img src="${esc(w.image)}" alt="${esc(w.title)}">` : '';
 function animate(el, box, out) {
   const r = el.getBoundingClientRect();
@@ -86,8 +86,8 @@ function view(i, j, source) {
   const c = categories[i], f = c.frames[j];
   $('viewer').innerHTML = `<div class="dialog-head"><h2 id="viewer-title">${esc(f.name)}</h2>${closeButton}</div>
     ${f.works.map((w) => `<figure>${full(w) ? `<div class="wood">${full(w)}</div>` : ''}${w.code ? `<pre><code>${esc(w.code)}</code></pre>` : ''}
-      <figcaption><b>${esc(w.title)}</b>${w.note ? ` ${esc(w.note)}` : ''}</figcaption></figure>`).join('')
-    || `<div class="wood empty"><span>${i * 2 + j + 1}</span></div><p>${esc(c.title)} work is coming soon.</p>`}`;
+      <figcaption><b>${esc(w.title)}</b>${w.note ? ` ${esc(w.note)}` : ''}${w.after ? ` Recreated from a reference by <a href="${link(w.after[1])}">${esc(w.after[0])}</a>.` : ''}</figcaption></figure>`).join('')
+    || `<div class="wood empty"><span>${esc(f.number)}</span></div><p>${esc(c.title)} work is coming soon.</p>`}`;
   openDialog($('viewer'), source);
 }
 const discord = '<span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.042-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .079.01c.12.099.246.198.373.292a.077.077 0 0 1-.007.128 12.299 12.299 0 0 1-1.873.891.077.077 0 0 0-.04.107c.36.698.771 1.363 1.225 1.993a.076.076 0 0 0 .084.029 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029zM8.02 15.331c-1.182 0-2.157-1.085-2.157-2.419s.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419s.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></span>';

@@ -60,3 +60,4 @@ pre { margin: .9rem 0 0; padding: 1rem; overflow-x: auto; border-radius: 8px; ba
 .flat .frame b { margin-right: .7rem; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::backdrop { transition-duration: .01s !important; } }
+#viewer a { color: #ffd2b4; }

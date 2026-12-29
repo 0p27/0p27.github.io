@@ -115,7 +115,7 @@ export function createStage(canvas, categories, still) {
     for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 1.6 + off, (p.getY(i) + p.getZ(i)) / .15);
     return g;
   };
-  let sets = [], tall = null, videos = [];
+  let sets = [], tall = null;
   const media = new THREE.TextureLoader(); media.setCrossOrigin('anonymous');
   function hang(mat, work, ratio) { // put a picture or clip in the frame, cropped to fill it
     const fit = (t, w, h) => {
@@ -123,49 +123,55 @@ export function createStage(canvas, categories, still) {
       const r = w / h; if (r > ratio) { t.repeat.x = ratio / r; t.offset.x = (1 - t.repeat.x) / 2; } else { t.repeat.y = r / ratio; t.offset.y = (1 - t.repeat.y) / 2; }
       mat.map = t; mat.opacity = 1; mat.needsUpdate = true; wake();
     };
-    if (work.video) {
-      const v = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, preload: 'metadata', src: work.video });
-      v.onloadeddata = () => fit(new THREE.VideoTexture(v), v.videoWidth, v.videoHeight);
-      return v;
-    }
-    const src = work.image || (work.youtube && `https://i.ytimg.com/vi/${work.youtube}/hqdefault.jpg`);
-    if (src) media.load(src, (t) => fit(t, t.image.width, t.image.height), undefined, () => {});
-    return null;
+    const src = work.image || (work.youtube && `https://i.ytimg.com/vi/${work.youtube}/hqdefault.jpg`), file = work.loop || work.video;
+    const v = file && Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true });
+    let moving = false;
+    if (src) media.load(src, (t) => { if (moving) t.dispose(); else fit(t, t.image.width, t.image.height); }, undefined, () => {});
+    if (!v) return null;
+    v.dataset.src = file; // downloaded when its category opens
+    v.addEventListener('playing', () => { moving = true; mat.map?.dispose(); fit(new THREE.VideoTexture(v), v.videoWidth, v.videoHeight); }, { once: true });
+    return v;
   }
   function buildFrames() {
     for (const s of sets) for (const g of [s.solid, s.flat]) { g.removeFromParent(); g.traverse((o) => { o.geometry?.dispose(); if (g === s.flat) { o.material?.map?.dispose(); o.material?.dispose(); } }); }
-    for (const v of videos) if (v) { v.pause(); v.removeAttribute('src'); }
-    videos = [];
-    const W = tall ? 1.12 : 1.4, H = tall ? 1.6 : .86, SIDE = .1, GAP = .14;
+    for (const s of sets) for (const v of s.videos) if (v) { v.pause(); v.removeAttribute('src'); }
+    const SIDE = .1, GAP = .14;
     sets = categories.map((cat, i) => {
       const solid = new THREE.Group(), flat = new THREE.Group(), { x, up } = SPOTS[i];
       solid.position.x = flat.position.x = x;
       const top = up ? -.36 : -(R + CAP + .34); // under-the-shaft names sit between the shaft and their frames
-      const outer = W + SIDE * 2, cy = top - SIDE - H / 2, areas = [];
+      const many = cat.frames.length > 2, cols = !many || tall ? 2 : 3; // more than two hang in rows
+      const W = many ? (tall ? 1.24 : 1.5) : tall ? 1.12 : 1.4, H = many ? W / 2 : tall ? 1.6 : .86;
+      const outer = W + SIDE * 2, areas = [], clips = [];
+      const labels = cat.frames.map((f) => word(f.name, .27, 800)), size = Math.min(1, outer / Math.max(...labels.map((l) => l.userData.w))); // one size for the whole set
+      const row = H + SIDE * 2 + .27 * size + .22; let cy = 0;
       cat.frames.forEach((f, j) => {
-        const cx = (j ? 1 : -1) * (outer + GAP) / 2;
+        const line = Math.floor(j / cols), inLine = Math.min(cols, cat.frames.length - line * cols);
+        const cx = (j % cols - (inLine - 1) / 2) * (outer + GAP), edge = top - line * row; // edge: the frame's top
+        cy = edge - SIDE - H / 2;
         for (const [len, y, z, r] of [[W, H / 2, 0, 0], [W, -H / 2, 0, Math.PI], [H, 0, -W / 2, Math.PI / 2], [H, 0, W / 2, -Math.PI / 2]]) {
           const b = mesh(bar(len, SIDE, .06), frameWood, solid); b.position.set(cx + z, cy + y, -.03); b.rotation.z = r;
         }
         mesh(new THREE.PlaneGeometry(W + .02, H + .02), board, solid).position.set(cx, cy, -.01);
         for (const q of [-1, 1]) {
           const sx = cx + q * (outer / 2 - .13), tube = (pts, closed) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, closed), closed ? 28 : 12, .0075, 6, closed), cord, solid);
-          tube([[sx, R * .3, R + .006], [sx, -R * .6, R * .9], [sx, -.17, .02], [sx, top + .01, 0]].map((p) => new THREE.Vector3(...p)), false);
-          for (const o of [-.015, 0, .015]) tube([...Array(10)].map((_, k) => new THREE.Vector3(sx + o, (R + .005) * Math.cos(k / 10 * Math.PI * 2), (R + .005) * Math.sin(k / 10 * Math.PI * 2))), true);
+          const mid = inLine < cols ? cx + q * (GAP / 2 + .03) : sx; // a short row hangs from the gap between the frames above, clear of their names
+          tube((line ? [[mid, edge + row - H - SIDE * 2 + .01, 0], [mid, edge + .17, .004], [sx, edge + .01, 0]] : [[sx, R * .3, R + .006], [sx, -R * .6, R * .9], [sx, -.17, .02], [sx, top + .01, 0]]).map((p) => new THREE.Vector3(...p)), false);
+          if (!line) for (const o of [-.015, 0, .015]) tube([...Array(10)].map((_, k) => new THREE.Vector3(sx + o, (R + .005) * Math.cos(k / 10 * Math.PI * 2), (R + .005) * Math.sin(k / 10 * Math.PI * 2))), true);
         }
-        const number = word(String(i * 2 + j + 1), .56); number.position.set(cx, cy - .2, 0); flat.add(number);
-        const label = word(f.name, .27, 800); label.position.set(cx, cy - H / 2 - SIDE - .27, .02); flat.add(label);
+        if (f.number && !f.works.length) { const number = word(String(f.number), .56); number.position.set(cx, cy - .2, 0); flat.add(number); }
+        const label = labels[j]; label.scale.setScalar(size); label.position.set(cx, cy - H / 2 - SIDE - .27 * size, .02); flat.add(label);
         const first = f.works[0]; let clip = null;
         if (first) {
           const m = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false });
           const p = mesh(new THREE.PlaneGeometry(W, H), m, flat); p.position.set(cx, cy, 0); clip = hang(m, first, W / H);
         }
-        videos[i * 2 + j] = clip;
-        areas.push([cx - outer / 2, cy - H / 2 - SIDE - .36, cx + outer / 2, cy + H / 2 + SIDE]);
+        clips.push(clip);
+        areas.push([cx - outer / 2, cy - H / 2 - SIDE - .36 * size, cx + outer / 2, cy + H / 2 + SIDE]);
       });
       solid.visible = flat.visible = false;
       arrow.add(solid); words.add(flat);
-      return { solid, flat, areas, swing: 1, v: 0, bottom: cy - H / 2 - SIDE - .38, width: outer * 2 + GAP };
+      return { solid, flat, areas, swing: 1, v: 0, videos: clips, bottom: cy - H / 2 - SIDE - .38 * size, width: (outer + GAP) * cols - GAP };
     });
   }
 
@@ -262,7 +268,7 @@ export function createStage(canvas, categories, still) {
     let dt = Math.min(.05, (t - last) / 1000 || .016), move = 0; last = t;
     if (still) for (let i = 0; i < 400; i++) move = step(.02); else for (let i = 0; i < 3; i++) move = step(dt / 3);
     draw();
-    const playing = open >= 0 && videos.slice(open * 2, open * 2 + 2).some((v) => v && !v.paused);
+    const playing = open >= 0 && sets[open].videos.some((v) => v && !v.paused);
     if (move > .0008 || playing) raf = requestAnimationFrame(tick);
   }
   function wake() { if (!raf && shown) { last = performance.now(); raf = requestAnimationFrame(tick); } }
@@ -292,7 +298,7 @@ export function createStage(canvas, categories, still) {
       const t = w < h; if (t !== tall) { tall = t; if (shown) { buildFrames(); if (open >= 0) api.open(open); } }
       wake();
     },
-    open(i) { open = i; videos.forEach((v, n) => { if (!v) return; if (n >> 1 === i && !still) v.play().then(wake).catch(() => {}); else v.pause(); }); wake(); },
+    open(i) { open = i; sets.forEach((s, n) => s.videos.forEach((v) => { if (!v) return; if (n !== i || still) return v.pause(); if (!v.src) v.src = v.dataset.src; v.play().then(wake).catch(() => {}); })); wake(); },
     sway(x, y) { sway.x = x; sway.y = y; wake(); },
     hot(i) { names.forEach((n, k) => { n.userData.hot = k === i; }); wake(); },
     nameRect(i) { const n = names[i], s = SPOTS[i], hw = n.userData.w / 2; return rect(s.x - hw, n.position.y - .06, s.x + hw, n.position.y + CAP + .06); },
