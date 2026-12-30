@@ -32,8 +32,8 @@ export const categories = [
       note: 'Four thick 3D blades that break up into leaves.' }] },
     { name: 'Five-Colour Explosion', works: [{ title: 'Five-Colour Explosion.', ...clip('five-colour-explosion'), after: ['@lucivfx', 'https://x.com/lucivfx/status/2093785066845479114'],
       note: 'One stylised explosion in fire, ice, pink, crimson and lavender.' }] },
-    { name: 'Kasumi Handguns', works: [{ title: 'Kasumi Handguns.', ...clip('kasumi-handguns'),
-      note: 'Shots and impacts for 25 handguns, each with its own projectile, trail and burst. Shown in slow motion.' }] },
+    { name: 'Cartoon Gun', works: [{ title: 'Cartoon Gun.', ...clip('cartoon-gun'),
+      note: '25 toy guns, each with its own projectile, trail and burst. Shown in slow motion.' }] },
   ] },
   { id: 'scripting', title: 'Scripting', frames: [
     { name: 'Gameplay', number: 3, works: [] },
