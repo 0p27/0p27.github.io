@@ -7,7 +7,7 @@
 // image is what the wooden frame shows, loop is a short clip that plays in it, video is the full one.
 // after: ['@name', 'https://...'] credits the artist whose reference was followed.
 // The first piece in `works` hangs in the frame. Tapping the frame shows all of them.
-// A frame without work shows its number.
+// A frame without work shows its number. `under` is an optional small line below its name.
 
 export const site = {
   name: 'Bandeetas Portfolio',
@@ -40,7 +40,8 @@ export const categories = [
     { name: 'Combat', number: 4, works: [] },
   ] },
   { id: 'animation', title: 'Animation', frames: [
-    { name: 'Movement', number: 5, works: [] },
+    { name: 'Movement', under: 'One shot', number: 5, works: [{ title: 'Dance.', ...clip('dance'),
+      note: 'One shot. An R6 dance matched to a reference video. The reference is on the left, the Roblox animation on the right.' }] },
     { name: 'Combat', number: 6, works: [] },
   ] },
   { id: 'ui', title: 'UI', frames: [

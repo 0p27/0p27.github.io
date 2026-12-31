@@ -14,7 +14,7 @@ document.title = site.name;
 $('name').textContent = site.name;
 // Real buttons lie invisibly over the 3D words and frames, so taps, keyboards and screen readers all work
 $('spots').innerHTML = categories.map((c, i) => `<section><button class="cat" data-i="${i}">${esc(c.title)}</button>${c.frames.map((f, j) =>
-  `<button class="frame" data-i="${i}" data-j="${j}" hidden>${f.number ? `<b aria-hidden="true">${f.number}</b>` : ''}${esc(f.name)}</button>`).join('')}</section>`).join('');
+  `<button class="frame" data-i="${i}" data-j="${j}" hidden>${f.number ? `<b aria-hidden="true">${f.number}</b>` : ''}${esc(f.name)}${f.under ? `, ${esc(f.under)}` : ''}</button>`).join('')}</section>`).join('');
 const cats = [...document.querySelectorAll('.cat')], frames = [...document.querySelectorAll('.frame')];
 
 let stage = null, current = -1, pushed = false;

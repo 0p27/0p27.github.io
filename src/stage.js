@@ -141,7 +141,8 @@ export function createStage(canvas, categories, still) {
       solid.position.x = flat.position.x = x;
       const top = up ? -.36 : -(R + CAP + .34); // under-the-shaft names sit between the shaft and their frames
       const many = cat.frames.length > 2, cols = !many || tall || cat.frames.length === 4 ? 2 : 3; // more than two hang in rows
-      const W = many ? (tall ? 1.24 : 1.5) : tall ? 1.12 : 1.4, H = many ? W / 2 : tall ? 1.6 : .86;
+      const wide = tall && cat.frames.some((f) => f.works.length); // tall empty frames, wide ones once there are clips to show
+      const W = many ? (tall ? 1.24 : 1.5) : wide ? 1.24 : tall ? 1.12 : 1.4, H = many ? W / 2 : wide ? W * 9 / 16 : tall ? 1.6 : .86;
       const outer = W + SIDE * 2, areas = [], clips = [];
       const labels = cat.frames.map((f) => word(f.name, .27, 800)), size = Math.min(1, outer / Math.max(...labels.map((l) => l.userData.w))); // one size for the whole set
       const row = H + SIDE * 2 + .27 * size + .22; let cy = 0;
@@ -161,17 +162,18 @@ export function createStage(canvas, categories, still) {
         }
         if (f.number && !f.works.length) { const number = word(String(f.number), .56); number.position.set(cx, cy - .2, 0); flat.add(number); }
         const label = labels[j]; label.scale.setScalar(size); label.position.set(cx, cy - H / 2 - SIDE - .27 * size, .02); flat.add(label);
+        if (f.under) { const line = word(f.under, .17, 800); line.position.set(cx, label.position.y - .27, .02); flat.add(line); }
         const first = f.works[0]; let clip = null;
         if (first) {
           const m = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false });
           const p = mesh(new THREE.PlaneGeometry(W, H), m, flat); p.position.set(cx, cy, 0); clip = hang(m, first, W / H);
         }
         clips.push(clip);
-        areas.push([cx - outer / 2, cy - H / 2 - SIDE - .36 * size, cx + outer / 2, cy + H / 2 + SIDE]);
+        areas.push([cx - outer / 2, cy - H / 2 - SIDE - .36 * size - (f.under ? .24 : 0), cx + outer / 2, cy + H / 2 + SIDE]);
       });
       solid.visible = flat.visible = false;
       arrow.add(solid); words.add(flat);
-      return { solid, flat, areas, swing: 1, v: 0, videos: clips, bottom: cy - H / 2 - SIDE - .38 * size, width: (outer + GAP) * cols - GAP };
+      return { solid, flat, areas, swing: 1, v: 0, videos: clips, bottom: cy - H / 2 - SIDE - .38 * size - (cat.frames.some((f) => f.under) ? .24 : 0), width: (outer + GAP) * cols - GAP };
     });
   }
 
